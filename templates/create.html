@@ -1,0 +1,107 @@
+<!-- templates/create.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Invoice</title>
+    <style>
+        table { border-collapse: collapse; }
+        th, td { border: 1px solid black; padding: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Create Invoice</h1>
+    <form method="POST">
+        <label>Invoice No:</label><input type="text" name="invoice_no" required><br>
+        <label>Date:</label><input type="date" name="date" required><br>
+        <label>Customer Name:</label><input type="text" name="customer_name" required><br>
+        <label>Phone:</label><input type="text" name="customer_phone"><br>
+        <label>Address:</label><textarea name="customer_address"></textarea><br>
+
+        <table id="itemsTable">
+            <thead>
+                <tr>
+                    <th>S.No.</th>
+                    <th>Description</th>
+                    <th>HSN</th>
+                    <th>Qty</th>
+                    <th>Rate</th>
+                    <th>Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+            </tbody>
+        </table>
+        <button type="button" onclick="addRow();">Add Item</button><br>
+
+        <label>Subtotal:</label><input type="text" id="subtotal" name="subtotal" readonly><br>
+        <label>GST %:</label><input type="text" id="gst_rate" onkeyup="calculateTotals()" value="18"><br>
+        <label>GST Value:</label><input type="text" name="gst" id="gst" readonly><br>
+        <label>CGST %:</label><input type="text" id="cgst_rate" onkeyup="calculateTotals()" value="9"><br>
+        <label>CGST:</label><input type="text" name="cgst" id="cgst" readonly><br>
+        <label>SGST %:</label><input type="text" id="sgst_rate" onkeyup="calculateTotals()" value="9"><br>
+        <label>SGST:</label><input type="text" name="sgst" id="sgst" readonly><br>
+        <label>Grand Total:</label><input type="text" name="grand_total" id="grand_total" readonly><br>
+
+        <input type="submit" value="Save Invoice">
+    </form>
+
+    <script>
+        var rowNum = 0;
+
+        function addRow() {
+            rowNum++;
+            var html = '<tr>';
+            html += '<td>' + rowNum + '</td>';
+            html += '<td><input type="text" name="description[]"></td>';
+            html += '<td><input type="text" name="hsn[]"></td>';
+            html += '<td><input type="number" name="qty[]" class="qty" onkeyup="calculateRow(this); calculateTotals();"></td>';
+            html += '<td><input type="number" name="rate[]" class="rate" onkeyup="calculateRow(this); calculateTotals();"></td>';
+            html += '<td><input type="text" name="amount[]" class="amount" readonly></td>';
+            html += '<td><button type="button" onclick="deleteRow(this);">Delete</button></td>';
+            html += '</tr>';
+
+            document.getElementById('tbody').insertAdjacentHTML('beforeend', html);
+        }
+
+        function deleteRow(btn) {
+            var row = btn.parentNode.parentNode;
+            row.parentNode.removeChild(row);
+            calculateTotals();
+        }
+
+        function calculateRow(input) {
+            var row = input.parentNode.parentNode;
+            var qty = row.querySelector('.qty').value;
+            var rate = row.querySelector('.rate').value;
+            var amount = qty * rate;
+            row.querySelector('.amount').value = isNaN(amount) ? '' : amount.toFixed(2);
+        }
+
+        function calculateTotals() {
+            var amounts = document.querySelectorAll('.amount');
+            var sub = 0;
+            amounts.forEach(function(am) {
+                sub += parseFloat(am.value) || 0;
+            });
+            document.getElementById('subtotal').value = sub.toFixed(2);
+
+            var gst_rate = parseFloat(document.getElementById('gst_rate').value) / 100 || 0;
+            var gst = sub * gst_rate;
+            document.getElementById('gst').value = gst.toFixed(2);
+
+            var cgst_rate = parseFloat(document.getElementById('cgst_rate').value) / 100 || 0;
+            var cgst = sub * cgst_rate;
+            document.getElementById('cgst').value = cgst.toFixed(2);
+
+            var sgst_rate = parseFloat(document.getElementById('sgst_rate').value) / 100 || 0;
+            var sgst = sub * sgst_rate;
+            document.getElementById('sgst').value = sgst.toFixed(2);
+
+            var grand = sub + gst + cgst + sgst;
+            document.getElementById('grand_total').value = grand.toFixed(2);
+        }
+    </script>
+</body>
+</html>

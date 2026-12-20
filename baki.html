@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .invoice-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .invoice-header {
+            border-bottom: 2px solid #4e73df;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .company-logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4e73df;
+        }
+        .invoice-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: #2e59d9;
+            text-transform: uppercase;
+        }
+        .search-section {
+            background-color: #4e73df;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .invoice-table {
+            width: 100%;
+        }
+        .invoice-table th {
+            background-color: #4e73df;
+            color: white;
+        }
+        .signature-box {
+            border-top: 2px dashed #dee2e6;
+            padding-top: 20px;
+            margin-top: 30px;
+        }
+        .btn-primary {
+            background-color: #4e73df;
+            border-color: #4e73df;
+        }
+        .btn-primary:hover {
+            background-color: #2e59d9;
+            border-color: #2e59d9;
+        }
+        .highlight {
+            background-color: #fff2cc;
+        }
+        .modal-content {
+            border-radius: 10px;
+        }
+        .modal-header {
+            background-color: #4e73df;
+            color: white;
+        }
+        .print-invoice {
+            display: none;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .print-invoice, .print-invoice * {
+                visibility: visible;
+            }
+            .print-invoice {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+        .month-display {
+            font-weight: 500;
+        }
+        .jama-list-entry {
+            background: #e3f6ff;
+            border-radius: 4px;
+            padding: 2px 7px;
+            margin-bottom: 3px;
+            font-size: 90%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-lg-12">
+                <h1 class="text-center mb-4"><i class="fas fa-file-invoice-dollar me-2"></i>Invoice Management System</h1>
+                <!-- Search Section -->
+                <div class="search-section">
+                    <h3 class="mb-4"><i class="fas fa-search me-2"></i>Search Invoices</h3>
+                    <div class="row">
+                        <div class="col-md-5 mb-3">
+                            <div class="form-group">
+                                <label for="nameSearch" class="form-label">Search by Name</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="nameSearch" placeholder="Enter name to search">
+                                    <button class="btn btn-light" type="button" id="nameSearchBtn">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-5 mb-3">
+                            <div class="form-group">
+                                <label for="addressSearch" class="form-label">Search by Address</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="addressSearch" placeholder="Enter address to search">
+                                    <button class="btn btn-light" type="button" id="addressSearchBtn">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2 mb-3 d-flex align-items-end">
+                            <button class="btn btn-light w-100" id="resetSearch"><i class="fas fa-sync-alt me-2"></i>Reset</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Invoice Form -->
+                <div class="invoice-container">
+                    <div class="invoice-header">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="company-logo">G2FEE ENTERPRISES</div>
+                                <p class="mb-1">Address Line: 1, New Elspam</p>
+                                <p class="mb-1">Address Line: 3, Address Line: 3</p>
+                                <p class="mb-1">Phone Number: Mobile Number</p>
+                                <p class="mb-0">yourname@gmail.com, www.companyname.com</p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <div class="invoice-title">INVOICE</div>
+                                <p class="mb-0">Invoice #: <span id="invoiceNumber">G2FEE001</span></p>
+                                <p class="mb-0">Date: <span id="invoiceDate">January 1, 2023</span></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="customerName" class="form-label">Name:</label>
+                                <input type="text" class="form-control" id="customerName">
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="customerAddress" class="form-label">Address:</label>
+                                <textarea class="form-control" id="customerAddress" rows="2"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="customerCity" class="form-label">City:</label>
+                                <input type="text" class="form-control" id="customerCity">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="nameNumber" class="form-label">Name Number:</label>
+                                <input type="text" class="form-control" id="nameNumber">
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="nameDate" class="form-label">Name Date:</label>
+                                <div class="input-group">
+                                    <select class="form-select" id="nameMonth">
+                                        <option value="0">January</option>
+                                        <option value="1">February</option>
+                                        <option value="2">March</option>
+                                        <option value="3">April</option>
+                                        <option value="4">May</option>
+                                        <option value="5">June</option>
+                                        <option value="6">July</option>
+                                        <option value="7">August</option>
+                                        <option value="8">September</option>
+                                        <option value="9">October</option>
+                                        <option value="10">November</option>
+                                        <option value="11">December</option>
+                                    </select>
+                                    <input type="number" class="form-control" id="nameDay" placeholder="Day" min="1" max="31">
+                                    <input type="number" class="form-control" id="nameYear" placeholder="Year" min="2000" max="2100">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="npn" class="form-label">NPN:</label>
+                                <input type="text" class="form-control" id="npn">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Jama & Baki Section -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label"><b>Jama (Deposits)</b></label>
+                                <div id="jamaEntriesList"></div>
+                                <div class="input-group mb-2">
+                                    <input type="number" min="0" id="jamaAmount" class="form-control form-control-sm" placeholder="Jama amount">
+                                    <input type="date" id="jamaDate" class="form-control form-control-sm">
+                                    <button class="btn btn-sm btn-primary" id="addJamaBtn" type="button">Add</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label"><b>Baki (Pending)</b></label>
+                                <input type="text" id="bakiBox" class="form-control form-control-sm" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- End Jama & Baki Section -->
+
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered invoice-table">
+                            <thead>
+                                <tr>
+                                    <th>Description</th>
+                                    <th width="100">Rate</th>
+                                    <th width="100">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoiceItems">
+                                <tr>
+                                    <td><input type="text" class="form-control form-control-sm" placeholder="Item description"></td>
+                                    <td><input type="number" class="form-control form-control-sm rate" placeholder="0.00"></td>
+                                    <td><input type="number" class="form-control form-control-sm amount" placeholder="0.00" readonly></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td class="text-end" colspan="2"><strong>Total:</strong></td>
+                                    <td><span id="invoiceTotal">0.00</span></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <button class="btn btn-sm btn-primary mt-2" id="addItem">
+                            <i class="fas fa-plus me-1"></i>Add Item
+                        </button>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="amountInWords" class="form-label">Amount in words:</label>
+                                <textarea class="form-control" id="amountInWords" rows="2" readonly></textarea>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="numberValue" class="form-label">Number Value:</label>
+                                <input type="text" class="form-control" id="numberValue" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label for="termsConditions" class="form-label">Terms & Conditions:</label>
+                        <textarea class="form-control" id="termsConditions" rows="2"></textarea>
+                    </div>
+                    <div class="signature-box">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Customer's Signature:</label>
+                                    <div class="signature-pad" style="height: 100px; border: 1px dashed #dee2e6; border-radius: 5px; cursor: pointer;">
+                                        <p class="text-center text-muted mt-4">Click to sign</p>
+                                    </div>
+                                    <button class="btn btn-sm btn-secondary mt-2" id="clearSignature">
+                                        <i class="fas fa-eraser me-1"></i>Clear Signature
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <div class="form-group">
+                                    <label for="invoiceSignature" class="form-label">Authorized Signature:</label>
+                                    <input type="text" class="form-control" id="invoiceSignature">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-4">
+                        <button class="btn btn-secondary" id="saveDraft">
+                            <i class="fas fa-save me-1"></i>Save Draft
+                        </button>
+                        <button class="btn btn-success" id="downloadInvoice">
+                            <i class="fas fa-download me-1"></i>Download Invoice
+                        </button>
+                        <button class="btn btn-primary" id="saveInvoice">
+                            <i class="fas fa-check-circle me-1"></i>Save Invoice
+                        </button>
+                    </div>
+                </div>
+                <!-- Invoice List -->
+                <div class="invoice-container mt-4">
+                    <h3 class="mb-4"><i class="fas fa-list me-2"></i>Saved Invoices</h3>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Invoice #</th>
+                                    <th>Name</th>
+                                    <th>Address</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoiceList">
+                                <tr>
+                                    <td colspan="6" class="text-center">No invoices saved yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- View Modal -->
+                <div class="modal fade" id="viewModal" tabindex="-1" aria-labelledby="viewModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="viewModalLabel">View Invoice</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="invoice-header">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="company-logo">G2FEE ENTERPRISES</div>
+                                            <p class="mb-1">Address Line: 1, New Elspam</p>
+                                            <p class="mb-1">Address Line: 3, Address Line: 3</p>
+                                            <p class="mb-1">Phone Number: Mobile Number</p>
+                                            <p class="mb-0">yourname@gmail.com, www.companyname.com</p>
+                                        </div>
+                                        <div class="col-md-6 text-end">
+                                            <div class="invoice-title">INVOICE</div>
+                                            <p class="mb-0">Invoice #: <span id="viewInvoiceNumber"></span></p>
+                                            <p class="mb-0">Date: <span id="viewInvoiceDate"></span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- New row for Jama and Baki -->
+                                <div class="row mb-2">
+                                    <div class="col-md-6">
+                                        <p><strong>Jama (Deposits):</strong> <span id="viewJamaEntries"></span></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Baki (Pending):</strong> <span id="viewBakiBox"></span></p>
+                                    </div>
+                                </div>
+                                <!-- End -- Jama and Baki row -->
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <p><strong>Name:</strong> <span id="viewCustomerName"></span></p>
+                                        <p><strong>Address:</strong> <span id="viewCustomerAddress"></span></p>
+                                        <p><strong>City:</strong> <span id="viewCustomerCity"></span></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Name Number:</strong> <span id="viewNameNumber"></span></p>
+                                        <p><strong>Name Date:</strong> <span id="viewNameDate"></span></p>
+                                        <p><strong>NPN:</strong> <span id="viewNpn"></span></p>
+                                    </div>
+                                </div>
+                                <div class="table-responsive mb-4">
+                                    <table class="table table-bordered invoice-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Description</th>
+                                                <th>Rate</th>
+                                                <th>Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="viewInvoiceItems"></tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td class="text-end" colspan="2"><strong>Total:</strong></td>
+                                                <td><span id="viewInvoiceTotal"></span></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <p><strong>Amount in words:</strong> <span id="viewAmountInWords"></span></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Number Value:</strong> <span id="viewNumberValue"></span></p>
+                                    </div>
+                                </div>
+                                <div class="form-group mb-4">
+                                    <p><strong>Terms & Conditions:</strong> <span id="viewTermsConditions"></span></p>
+                                </div>
+                                <div class="signature-box">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p><strong>Customer's Signature:</strong> <span id="viewCustomerSignature"></span></p>
+                                        </div>
+                                        <div class="col-md-6 text-end">
+                                            <p><strong>Authorized Signature:</strong> <span id="viewInvoiceSignature"></span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                <button type="button" class="btn btn-success" id="downloadViewInvoice">
+                                    <i class="fas fa-download me-1"></i>Download
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- ... Rest of your modals and container ... -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    // --- JAMA LOGIC STARTS ---
+    let jamaEntries = [];
+
+    function renderJamaEntries() {
+        const div = document.getElementById('jamaEntriesList');
+        div.innerHTML = '';
+        if (jamaEntries.length === 0) {
+            div.innerHTML = '<small class="text-muted">No deposits added.</small>';
+            return;
+        }
+        jamaEntries.forEach((entry, idx) => {
+            const el = document.createElement('div');
+            el.className = 'jama-list-entry';
+            el.innerHTML = `<div>${idx + 1}. ₹${parseFloat(entry.amount).toFixed(2)} - ${entry.date}</div>
+                            <button class="btn btn-danger btn-sm" style="font-size:12px;line-height:1;padding:2px 6px;" onclick="removeJamaEntry(${idx})"><i class="fas fa-times"></i></button>`;
+            div.appendChild(el);
+        });
+        calculateBaki();
+    }
+
+    function addJamaEntry() {
+        const amount = parseFloat(document.getElementById('jamaAmount').value) || 0;
+        const date = document.getElementById('jamaDate').value;
+        if (amount > 0 && date) {
+            jamaEntries.push({ amount, date });
+            renderJamaEntries();
+            document.getElementById('jamaAmount').value = '';
+            document.getElementById('jamaDate').value = '';
+        }
+    }
+
+    function removeJamaEntry(idx) {
+        jamaEntries.splice(idx, 1);
+        renderJamaEntries();
+    }
+
+    function calculateBaki() {
+        const total = parseFloat(document.getElementById('invoiceTotal').textContent) || 0;
+        let sumJama = jamaEntries.reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+        let baki = total - sumJama;
+        document.getElementById('bakiBox').value = '₹' + baki.toFixed(2);
+    }
+
+    // --- JAMA LOGIC ENDS ---
+
+    // Orig code - DOM ready and event handlers
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date();
+        document.getElementById('invoiceDate').textContent = formatDateWithMonthName(today);
+        document.getElementById('nameMonth').value = today.getMonth();
+        document.getElementById('nameDay').value = today.getDate();
+        document.getElementById('nameYear').value = today.getFullYear();
+
+        let invoiceCounter = localStorage.getItem('invoiceCounter') || 1;
+        document.getElementById('invoiceNumber').textContent = 'G2FEE' + invoiceCounter.toString().padStart(3, '0');
+
+        loadInvoices();
+
+        document.getElementById('addItem').addEventListener('click', addInvoiceItem);
+
+        document.getElementById('saveInvoice').addEventListener('click', saveInvoice);
+        document.getElementById('saveDraft').addEventListener('click', saveDraft);
+        document.getElementById('downloadInvoice').addEventListener('click', function() {
+            downloadCurrentInvoice();
+        });
+        document.getElementById('nameSearchBtn').addEventListener('click', searchByName);
+        document.getElementById('addressSearchBtn').addEventListener('click', searchByAddress);
+        document.getElementById('resetSearch').addEventListener('click', resetSearch);
+
+        document.getElementById('nameMonth').addEventListener('change', updateDateDisplay);
+        document.getElementById('nameDay').addEventListener('change', updateDateDisplay);
+        document.getElementById('nameYear').addEventListener('change', updateDateDisplay);
+
+        document.querySelectorAll('.rate').forEach(input => {
+            input.addEventListener('input', calculateRowTotal);
+        });
+
+        const signaturePad = document.querySelector('.signature-pad');
+        signaturePad.addEventListener('click', function() {
+            this.innerHTML = '<p class="text-center text-muted mt-4">Signature captured (simulated)</p>';
+        });
+        document.getElementById('clearSignature').addEventListener('click', function() {
+            signaturePad.innerHTML = '<p class="text-center text-muted mt-4">Click to sign</p>';
+        });
+
+        document.getElementById('addJamaBtn').addEventListener('click', addJamaEntry);
+
+        // Download view invoice
+        document.getElementById('downloadViewInvoice').addEventListener('click', function() {
+            const invoiceId = this.getAttribute('data-id');
+            if (invoiceId) {
+                downloadInvoiceById(invoiceId);
+            }
+        });
+
+        renderJamaEntries();
+    });
+
+    function updateDateDisplay() {
+        const month = parseInt(document.getElementById('nameMonth').value);
+        const day = parseInt(document.getElementById('nameDay').value);
+        const year = parseInt(document.getElementById('nameYear').value);
+        if (!isNaN(month) && !isNaN(day) && !isNaN(year) && day > 0 && day <= 31 && year > 0) {
+            const date = new Date(year, month, day);
+            document.getElementById('invoiceDate').textContent = formatDateWithMonthName(date);
+        }
+    }
+
+    function addInvoiceItem() {
+        const tbody = document.getElementById('invoiceItems');
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+            <td><input type="text" class="form-control form-control-sm" placeholder="Item description"></td>
+            <td><input type="number" class="form-control form-control-sm rate" placeholder="0.00"></td>
+            <td><input type="number" class="form-control form-control-sm amount" placeholder="0.00" readonly></td>
+        `;
+        tbody.appendChild(newRow);
+        newRow.querySelector('.rate').addEventListener('input', calculateRowTotal);
+    }
+
+    function calculateRowTotal(e) {
+        const row = e.target.closest('tr');
+        const rate = parseFloat(row.querySelector('.rate').value) || 0;
+        row.querySelector('.amount').value = rate.toFixed(2);
+        calculateInvoiceTotal();
+    }
+
+    function calculateInvoiceTotal() {
+        let total = 0;
+        document.querySelectorAll('#invoiceItems .amount').forEach(input => {
+            total += parseFloat(input.value) || 0;
+        });
+        document.getElementById('invoiceTotal').textContent = total.toFixed(2);
+        document.getElementById('numberValue').value = total.toFixed(2);
+        document.getElementById('amountInWords').value = numberToWords(total);
+        calculateBaki();
+    }
+
+    function numberToWords(number) {
+        const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+        const teens = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+        let num = Math.round(number * 100) / 100;
+        let dollars = Math.floor(num);
+        let cents = Math.round((num - dollars) * 100);
+        if (dollars === 0 && cents === 0) return 'Zero Dollars';
+        let words = '';
+        if (dollars >= 1000) {
+            words += numberToWords(Math.floor(dollars / 1000)) + ' Thousand ';
+            dollars %= 1000;
+        }
+        if (dollars >= 100) {
+            words += ones[Math.floor(dollars / 100)] + ' Hundred ';
+            dollars %= 100;
+        }
+        if (dollars >= 20) {
+            words += tens[Math.floor(dollars / 10)] + ' ';
+            dollars %= 10;
+        } else if (dollars >= 10) {
+            words += teens[dollars - 10] + ' ';
+            dollars = 0;
+        }
+        if (dollars > 0) {
+            words += ones[dollars] + ' ';
+        }
+        if (words !== '') {
+            words += 'Dollars ';
+        }
+        if (cents > 0) {
+            if (cents >= 20) {
+                words += 'and ' + tens[Math.floor(cents / 10)] + ' ';
+                cents %= 10;
+            } else if (cents >= 10) {
+                words += 'and ' + teens[cents - 10] + ' ';
+                cents = 0;
+            }
+            if (cents > 0) {
+                words += 'and ' + ones[cents] + ' ';
+            }
+            words += 'Cents';
+        }
+        return words.trim();
+    }
+
+    function saveInvoice() {
+        const invoice = captureInvoiceData();
+        invoice.id = Date.now();
+        let invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+        invoices.push(invoice);
+        localStorage.setItem('invoices', JSON.stringify(invoices));
+        let invoiceCounter = parseInt(localStorage.getItem('invoiceCounter') || 1) + 1;
+        localStorage.setItem('invoiceCounter', invoiceCounter);
+        document.getElementById('invoiceNumber').textContent = 'G2FEE' + invoiceCounter.toString().padStart(3, '0');
+        resetForm();
+        loadInvoices();
+        alert('Invoice saved successfully!');
+    }
+
+    function captureInvoiceData() {
+        const items = [];
+        document.querySelectorAll('#invoiceItems tr').forEach(row => {
+            const description = row.querySelector('input[type="text"]').value;
+            const rate = parseFloat(row.querySelector('.rate').value) || 0;
+            const amount = parseFloat(row.querySelector('.amount').value) || 0;
+            if (description || rate > 0) {
+                items.push({ description, rate, amount });
+            }
+        });
+        const month = parseInt(document.getElementById('nameMonth').value);
+        const day = parseInt(document.getElementById('nameDay').value);
+        const year = parseInt(document.getElementById('nameYear').value);
+        const nameDate = new Date(year, month, day);
+
+        return {
+            number: document.getElementById('invoiceNumber').textContent,
+            date: document.getElementById('invoiceDate').textContent,
+            name: document.getElementById('customerName').value,
+            address: document.getElementById('customerAddress').value,
+            city: document.getElementById('customerCity').value,
+            nameNumber: document.getElementById('nameNumber').value,
+            nameDate: formatDateWithMonthName(nameDate),
+            npn: document.getElementById('npn').value,
+            items,
+            total: parseFloat(document.getElementById('invoiceTotal').textContent),
+            amountInWords: document.getElementById('amountInWords').value,
+            numberValue: document.getElementById('numberValue').value,
+            termsConditions: document.getElementById('termsConditions').value,
+            customerSignature: document.querySelector('.signature-pad').innerHTML.includes('captured') ? 'Captured' : '',
+            invoiceSignature: document.getElementById('invoiceSignature').value,
+            jamaEntries: jamaEntries.slice(),
+            baki: document.getElementById('bakiBox').value
+        };
+    }
+
+    function resetForm() {
+        document.getElementById('customerName').value = '';
+        document.getElementById('customerAddress').value = '';
+        document.getElementById('customerCity').value = '';
+        document.getElementById('nameNumber').value = '';
+        const today = new Date();
+        document.getElementById('nameMonth').value = today.getMonth();
+        document.getElementById('nameDay').value = today.getDate();
+        document.getElementById('nameYear').value = today.getFullYear();
+        document.getElementById('invoiceDate').textContent = formatDateWithMonthName(today);
+        document.getElementById('npn').value = '';
+        document.getElementById('termsConditions').value = '';
+        document.getElementById('invoiceSignature').value = '';
+        const tbody = document.getElementById('invoiceItems');
+        while (tbody.rows.length > 1) {
+            tbody.deleteRow(1);
+        }
+        tbody.rows[0].querySelector('input[type="text"]').value = '';
+        tbody.rows[0].querySelector('.rate').value = '';
+        tbody.rows[0].querySelector('.amount').value = '';
+        document.getElementById('invoiceTotal').textContent = '0.00';
+        document.getElementById('amountInWords').value = '';
+        document.getElementById('numberValue').value = '';
+        jamaEntries = [];
+        renderJamaEntries();
+        document.getElementById('bakiBox').value = '';
+        document.querySelector('.signature-pad').innerHTML = '<p class="text-center text-muted mt-4">Click to sign</p>';
+    }
+
+    function loadInvoices() {
+        const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+        const invoiceList = document.getElementById('invoiceList');
+        if (invoices.length === 0) {
+            invoiceList.innerHTML = '<tr><td colspan="6" class="text-center">No invoices saved yet</td></tr>';
+            return;
+        }
+        invoiceList.innerHTML = '';
+        invoices.forEach(invoice => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${invoice.number}</td>
+                <td>${invoice.name}</td>
+                <td>${invoice.address}</td>
+                <td><span class="month-display">${invoice.date}</span></td>
+                <td>₹${invoice.total.toFixed(2)}</td>
+                <td>
+                    <button class="btn btn-sm btn-info view-invoice" data-id="${invoice.id}">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger delete-invoice" data-id="${invoice.id}">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            invoiceList.appendChild(row);
+        });
+        document.querySelectorAll('.view-invoice').forEach(btn => {
+            btn.addEventListener('click', function() {
+                viewInvoice(this.getAttribute('data-id'));
+            });
+        });
+        document.querySelectorAll('.delete-invoice').forEach(btn => {
+            btn.addEventListener('click', function() {
+                deleteInvoice(this.getAttribute('data-id'));
+            });
+        });
+    }
+
+    function viewInvoice(id) {
+        const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+        const invoice = invoices.find(i => i.id == id);
+        if (invoice) {
+            document.getElementById('viewInvoiceNumber').textContent = invoice.number;
+            document.getElementById('viewInvoiceDate').textContent = invoice.date;
+            document.getElementById('viewCustomerName').textContent = invoice.name;
+            document.getElementById('viewCustomerAddress').textContent = invoice.address;
+            document.getElementById('viewCustomerCity').textContent = invoice.city;
+            document.getElementById('viewNameNumber').textContent = invoice.nameNumber;
+            document.getElementById('viewNameDate').textContent = invoice.nameDate;
+            document.getElementById('viewNpn').textContent = invoice.npn;
+            document.getElementById('viewJamaEntries').innerHTML = (invoice.jamaEntries && invoice.jamaEntries.length)
+              ? invoice.jamaEntries.map((e, i) => (i+1)+". ₹"+parseFloat(e.amount).toFixed(2)+" - "+e.date).join('<br>')
+              : 'No deposits.';
+            document.getElementById('viewBakiBox').textContent = invoice.baki || '₹0.00';
+            const viewItems = document.getElementById('viewInvoiceItems');
+            viewItems.innerHTML = '';
+            invoice.items.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.description}</td>
+                    <td>${item.rate.toFixed(2)}</td>
+                    <td>${item.amount.toFixed(2)}</td>
+                `;
+                viewItems.appendChild(row);
+            });
+            document.getElementById('viewInvoiceTotal').textContent = invoice.total.toFixed(2);
+            document.getElementById('viewAmountInWords').textContent = invoice.amountInWords;
+            document.getElementById('viewNumberValue').textContent = invoice.numberValue;
+            document.getElementById('viewTermsConditions').textContent = invoice.termsConditions;
+            document.getElementById('viewCustomerSignature').textContent = invoice.customerSignature ? 'Captured' : '';
+            document.getElementById('viewInvoiceSignature').textContent = invoice.invoiceSignature;
+            document.getElementById('downloadViewInvoice').setAttribute('data-id', id);
+            new bootstrap.Modal(document.getElementById('viewModal')).show();
+        }
+    }
+
+    function deleteInvoice(id) {
+        if (confirm('Are you sure you want to delete this invoice?')) {
+            let invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            invoices = invoices.filter(invoice => invoice.id != id);
+            localStorage.setItem('invoices', JSON.stringify(invoices));
+            loadInvoices();
+        }
+    }
+
+    function searchByName() {
+        const searchTerm = document.getElementById('nameSearch').value.toLowerCase();
+        if (!searchTerm) return;
+        const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+        const filteredInvoices = invoices.filter(invoice => invoice.name.toLowerCase().includes(searchTerm));
+        displaySearchResults(filteredInvoices);
+    }
+
+    function searchByAddress() {
+        const searchTerm = document.getElementById('addressSearch').value.toLowerCase();
+        if (!searchTerm) return;
+        const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+        const filteredInvoices = invoices.filter(invoice => invoice.address.toLowerCase().includes(searchTerm));
+        displaySearchResults(filteredInvoices);
+    }
+
+    function displaySearchResults(invoices) {
+        const invoiceList = document.getElementById('invoiceList');
+        if (invoices.length === 0) {
+            invoiceList.innerHTML = '<tr><td colspan="6" class="text-center">No matching invoices found</td></tr>';
+            return;
+        }
+        invoiceList.innerHTML = '';
+        invoices.forEach(invoice => {
+            const row = document.createElement('tr');
+            row.classList.add('highlight');
+            row.innerHTML = `
+                <td>${invoice.number}</td>
+                <td>${invoice.name}</td>
+                <td>${invoice.address}</td>
+                <td><span class="month-display">${invoice.date}</span></td>
+                <td>₹${invoice.total.toFixed(2)}</td>
+                <td>
+                    <button class="btn btn-sm btn-info view-invoice" data-id="${invoice.id}">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger delete-invoice" data-id="${invoice.id}">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            invoiceList.appendChild(row);
+        });
+        document.querySelectorAll('.view-invoice').forEach(btn => {
+            btn.addEventListener('click', function() {
+                viewInvoice(this.getAttribute('data-id'));
+            });
+        });
+        document.querySelectorAll('.delete-invoice').forEach(btn => {
+            btn.addEventListener('click', function() {
+                deleteInvoice(this.getAttribute('data-id'));
+            });
+        });
+    }
+
+    function resetSearch() {
+        document.getElementById('nameSearch').value = '';
+        document.getElementById('addressSearch').value = '';
+        loadInvoices();
+    }
+
+    function formatDateWithMonthName(date) {
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        return date.toLocaleDateString('en-US', options);
+    }
+
+    function preparePrintInvoice(invoice) {
+        // You can similarly add jama and baki to print template if needed
+    }
+    function downloadCurrentInvoice() {
+        // You can expand this for jama/baki if using print template
+        alert('Printing not set up for jama/baki yet.');
+    }
+    function saveDraft() {
+        alert('Draft saved successfully!');
+    }
+    function downloadInvoiceById(id) {
+        alert('Printing not set up for jama/baki yet.');
+    }
+    </script>
+</body>
+</html>

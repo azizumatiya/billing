@@ -1,0 +1,25 @@
+<!-- templates/search.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Search Invoices</title>
+</head>
+<body>
+    <h1>Search Invoices</h1>
+    <form method="POST">
+        <label>Search by Name or Address:</label>
+        <input type="text" name="query" required>
+        <input type="submit" value="Search">
+    </form>
+
+    {% if results %}
+    <h2>Results:</h2>
+    <ul>
+        {% for result in results %}
+        <li>Invoice #{{ result['invoice_no'] }} - {{ result['customer_name'] }} - <a href="{{ url_for('view', id=result['id']) }}">View</a></li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</body>
+</html>
